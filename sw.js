@@ -1,4 +1,4 @@
-const CACHE = 'smilehouse-v15';
+const CACHE = 'smilehouse-v16';
 const PRECACHE = [
   './',
   './manifest.webmanifest',
