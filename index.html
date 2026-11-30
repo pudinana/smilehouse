@@ -631,6 +631,31 @@ img{display:block;max-width:100%}
 .kd-counter b{font-family:var(--font-display);font-size:28px;line-height:1;color:var(--peach-deep)}
 .kd-counter span{font-size:12px;color:var(--text-2)}
 .kd-counter small{margin-left:auto;font-size:10.5px;color:var(--text-3)}
+.kd-lights{
+  display:flex;flex-direction:column;gap:9px;
+  padding:13px 16px;border-radius:16px;
+  background:linear-gradient(120deg,rgba(255,248,231,.86),rgba(238,246,236,.82));
+  border:1px solid rgba(214,178,160,.24);
+}
+.kd-lights-label{font-size:11.5px;color:var(--text-3);letter-spacing:.02em;line-height:1.6}
+.kd-lights-row{display:flex;align-items:center;flex-wrap:wrap;gap:11px}
+.kd-light{
+  width:13px;height:13px;border-radius:50%;
+  background:#EFE3D8;border:1px solid rgba(214,178,160,.30);
+  transition:background .5s ease,box-shadow .5s ease,transform .5s ease;
+}
+.kd-light.on{border-color:rgba(255,196,120,.5)}
+.kd-light.c1.on{background:#FFC9A6;box-shadow:0 0 8px 2px rgba(255,178,140,.62)}
+.kd-light.c2.on{background:#FFE29A;box-shadow:0 0 8px 2px rgba(255,214,130,.62)}
+.kd-light.c3.on{background:#BFDCA8;box-shadow:0 0 8px 2px rgba(176,214,150,.60)}
+.kd-light.c4.on{background:#BFD6EC;box-shadow:0 0 8px 2px rgba(166,201,230,.60)}
+.kd-light.flash{animation:kdLightPop .9s ease}
+.kd-more{font-size:10.5px;color:var(--text-3);letter-spacing:.05em}
+@keyframes kdLightPop{
+  0%{transform:scale(.4);opacity:.4}
+  45%{transform:scale(1.55);opacity:1}
+  100%{transform:scale(1)}
+}
 .kd-form{
   background:var(--cloud);border:1px solid var(--line);border-radius:22px;
   padding:16px;box-shadow:var(--shadow-sm);
@@ -3078,6 +3103,8 @@ body.route-kindness .lele-fab, body.route-kindness .lele-toast{display:none!impo
         <b id="kdCount">0</b><span>份善念，已经收进小屋</span>
         <small id="kdSeedHint">乐乐先放下的三份</small>
       </div>
+
+      <div class="kd-lights" id="kdLights" aria-label="善念灯阵"></div>
 
       <div class="kd-form">
         <div class="kd-form-title">此刻，你想把哪一份善念放进去？<small>不用写得很长，一句就够。</small></div>
@@ -6985,11 +7012,29 @@ function kdPick(btn, to){
   kdTo = to;
   document.querySelectorAll("#kdChips .chip").forEach(b=>b.classList.toggle("on", b === btn));
 }
-function renderKindness(){
+const KD_LIGHT_MAX = 12;
+const KD_TO_COLOR = {"给世界":"c1","给家人":"c2","给陌生人":"c3","给自己":"c4"};
+function kdColorOf(x){ return KD_TO_COLOR[x && x.to] || "c1"; }
+function renderLights(flashIndex){
+  const box = document.getElementById("kdLights");
+  if(!box) return;
+  const all = KIND_SEED.concat(KIND);
+  const total = all.length;
+  const show = all.slice(-KD_LIGHT_MAX);
+  const hidden = total - show.length;
+  const row = show.map((x,i)=>{
+    const flash = (flashIndex === total-1 && i === show.length-1) ? " flash" : "";
+    return `<span class="kd-light on ${kdColorOf(x)}${flash}" title="${escHtml(x.to || "")}"></span>`;
+  }).join("");
+  const more = hidden > 0 ? `<span class="kd-more">+${hidden}</span>` : "";
+  box.innerHTML = `<div class="kd-lights-label">每放下一份善念，装置上就点亮一盏灯。</div><div class="kd-lights-row">${row}${more}</div>`;
+}
+function renderKindness(flashLatest){
   const wall = document.getElementById("kdWall");
   if(!wall) return;
   const all = KIND_SEED.concat(KIND);
   document.getElementById("kdCount").textContent = all.length;
+  renderLights(flashLatest ? all.length-1 : -1);
   const recent = all.slice(-6).reverse();
   wall.innerHTML = recent.map((x,i)=>`
     <div class="kd-paper t${(i % 4) + 1}">
@@ -7013,10 +7058,10 @@ function addKindness(){
   const saved = kdSave();
   ta.value = "";
   kdCountChars(ta);
-  renderKindness();
+  renderKindness(true);
   status.classList.toggle("ok", saved);
   status.textContent = saved
-    ? "已经放进小屋了。它会留在你的设备里，不会上传。"
+    ? "已经放进小屋了，有一盏灯为你亮起来了。它只留在你的设备里，不会上传。"
     : "已经放进小屋了，但浏览器没有允许本地保存，刷新后会消失。";
 }
 function renderCrafts(){
