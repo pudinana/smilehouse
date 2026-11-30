@@ -1753,7 +1753,7 @@ body.sunlight .lele-fab, body.sunlight .lele-toast{display:none!important}
 .overlay{
   position:fixed;inset:0;z-index:50;
   background:rgba(84,75,88,.38);
-  backdrop-filter:blur(4px);
+  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
   display:none;align-items:center;justify-content:center;
   padding:24px;
 }
@@ -8646,7 +8646,7 @@ function leleQuick(k){
 }
 
 function leleSimple(s){
-  const parts = s.split(/(?<=[。！？])/).filter(Boolean);
+  const parts = (s.match(/[^。！？]+[。！？]?/g) || []).filter(Boolean);
   return parts.slice(0,2).join("") || s;
 }
 
